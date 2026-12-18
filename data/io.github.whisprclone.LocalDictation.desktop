@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Local Dictation
+Comment=Offline speech-to-text dictation
+Exec=fedora-offline-dictation
+Icon=audio-input-microphone
+Terminal=false
+Type=Application
+Categories=AudioVideo;Audio;
+Keywords=dictation;speech;transcription;whisper;
+StartupNotify=true

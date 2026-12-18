@@ -1,0 +1,38 @@
+name: Fedora RPM release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build RPMs in Fedora 45
+        run: |
+          docker run --rm \
+            --env GITHUB_REF_NAME="$GITHUB_REF_NAME" \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            fedora:45 \
+            bash -euo pipefail -c '
+              dnf install -y cargo clang-devel cmake desktop-file-utils gcc-c++ gtk4-devel libadwaita-devel pipewire-devel rpm-build
+              packaging/build-rpm.sh
+            '
+
+      - name: Publish RPMs and source package
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.rpm
+            dist/SHA256SUMS
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
